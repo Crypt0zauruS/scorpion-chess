@@ -25,6 +25,29 @@
     <!-- En attendant le vrai contenu de chaque écran -->
     <string name="partie_a_venir">Le plateau arrive ici</string>
     <string name="probleme_a_venir">Le problème du jour arrive ici</string>
-    <string name="joueurs_a_venir">La liste des joueurs arrive ici</string>
+
+    <!-- Rôles des joueurs -->
+    <string name="role_apprenti">Apprenti</string>
+    <string name="role_joueur">Joueur</string>
+    <string name="role_maitre">Maître</string>
+
+    <!-- Joueurs -->
+    <string name="ajouter_joueur">Ajouter un joueur</string>
+    <string name="aucun_joueur">Aucun joueur pour l\'instant. Ajoute le premier !</string>
+    <string name="modifier">Modifier</string>
+    <string name="supprimer">Supprimer</string>
+    <string name="supprimer_titre">Supprimer %1$s ?</string>
+    <string name="supprimer_texte">Ce profil sera effacé pour de bon.</string>
+    <string name="photo_de">Photo de %1$s</string>
+    <string name="photo_du_formulaire">Photo du joueur</string>
+    <string name="formulaire_nouveau">Nouveau joueur</string>
+    <string name="formulaire_modifier">Modifier le joueur</string>
+    <string name="prendre_photo">Prendre une photo</string>
+    <string name="reprendre_photo">Reprendre la photo</string>
+    <string name="nom">Nom</string>
+    <string name="role">Rôle</string>
+    <string name="formulaire_incomplet">Il faut un nom et une photo pour enregistrer.</string>
+    <string name="enregistrer">Enregistrer</string>
+    <string name="annuler">Annuler</string>
 
 </resources>
