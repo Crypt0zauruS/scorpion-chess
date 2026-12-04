@@ -23,13 +23,54 @@
     <string name="nav_joueurs">Joueurs</string>
 
     <!-- En attendant le vrai contenu de chaque écran -->
-    <string name="partie_a_venir">Le plateau arrive ici</string>
     <string name="probleme_a_venir">Le problème du jour arrive ici</string>
 
     <!-- Rôles des joueurs -->
     <string name="role_apprenti">Apprenti</string>
     <string name="role_joueur">Joueur</string>
     <string name="role_maitre">Maître</string>
+
+    <!-- Les pièces du plateau (lues à voix haute par TalkBack) -->
+    <string name="roi_blanc">Roi blanc</string>
+    <string name="dame_blanche">Dame blanche</string>
+    <string name="tour_blanche">Tour blanche</string>
+    <string name="fou_blanc">Fou blanc</string>
+    <string name="cavalier_blanc">Cavalier blanc</string>
+    <string name="pion_blanc">Pion blanc</string>
+    <string name="roi_noir">Roi noir</string>
+    <string name="dame_noire">Dame noire</string>
+    <string name="tour_noire">Tour noire</string>
+    <string name="fou_noir">Fou noir</string>
+    <string name="cavalier_noir">Cavalier noir</string>
+    <string name="pion_noir">Pion noir</string>
+
+    <!-- Partie : choix des joueurs -->
+    <string name="qui_joue">Qui joue ?</string>
+    <string name="blancs">Blancs</string>
+    <string name="noirs">Noirs</string>
+    <string name="ordinateur">L\'ordinateur (le Scorpion)</string>
+    <string name="nom_ordinateur">Scorpion</string>
+    <string name="mode_moqueur">Mode moqueur</string>
+    <string name="mode_moqueur_detail">Le Scorpion commente chaque coup</string>
+    <string name="commencer">Commencer</string>
+    <string name="aucun_profil">Crée d\'abord un profil dans l\'onglet Joueurs.</string>
+    <string name="aller_aux_joueurs">Aller aux joueurs</string>
+    <string name="joueurs_differents">Choisis deux joueurs différents.</string>
+
+    <!-- Partie : pendant la partie -->
+    <string name="affiche">%1$s avec les Blancs, %2$s avec les Noirs</string>
+    <string name="trait_a">Trait à %1$s</string>
+    <string name="echec_a">Échec à %1$s</string>
+    <string name="mat">Échec et mat, %1$s gagne</string>
+    <string name="abandon">%1$s abandonne, %2$s gagne</string>
+    <string name="pat">Pat, partie nulle</string>
+    <string name="nulle">Partie nulle</string>
+    <string name="ordinateur_reflechit">Le Scorpion réfléchit…</string>
+    <string name="vanne_du_scorpion">Le Scorpion : %1$s</string>
+    <string name="abandonner">Abandonner</string>
+    <string name="abandon_titre">Abandonner la partie ?</string>
+    <string name="abandon_question">Si %1$s abandonne, %2$s gagne.</string>
+    <string name="nouvelle_partie">Nouvelle partie</string>
 
     <!-- Joueurs -->
     <string name="ajouter_joueur">Ajouter un joueur</string>

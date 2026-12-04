@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le petit rond gris foncé sur les cases où la pièce choisie peut aller. Même grille de 45 sur 45 que les pièces. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="45dp"
+    android:height="45dp"
+    android:viewportWidth="45"
+    android:viewportHeight="45">
+    <path
+        android:pathData="M 15.5,22.5 A 7,7 0 1,0 29.5,22.5 A 7,7 0 1,0 15.5,22.5 Z"
+        android:fillColor="#66000000" />
+</vector>
