@@ -1,13 +1,16 @@
 package ca.cgodin.p56.scorpion
 
 import ca.cgodin.p56.scorpion.data.moteur.Moteur
+import ca.cgodin.p56.scorpion.data.probleme.DepotProblemes
+import ca.cgodin.p56.scorpion.data.probleme.ProblemeDuJour
 import ca.cgodin.p56.scorpion.data.scorpion.Chambreur
 import ca.cgodin.p56.scorpion.data.scorpion.ContexteVanne
 import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.move.Move
 import kotlinx.coroutines.delay
+import java.io.IOException
 
-// Les faux objets des tests. Ils remplacent le vrai moteur et le vrai Scorpion,
+// Les faux objets des tests. Ils remplacent le vrai moteur, le vrai Scorpion et internet,
 // pour que les tests soient rapides et donnent toujours le même résultat.
 
 // Un faux moteur : il joue le premier coup légal et retient ce qu'on lui a demandé.
@@ -48,5 +51,15 @@ class FauxChambreurLent(private val delais: List<Long>) : Chambreur {
         appels++
         delay(attente)
         return "Vanne pour ${contexte.nom}"
+    }
+}
+
+// Un faux dépôt de problèmes : il renvoie toujours le même problème, ou une panne si on le demande.
+class FauxDepotProblemes(private val probleme: ProblemeDuJour) : DepotProblemes {
+    var panne = false
+
+    override suspend fun problemeDuJour(): ProblemeDuJour {
+        if (panne) throw IOException("pas de réseau")
+        return probleme
     }
 }

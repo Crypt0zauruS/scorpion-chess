@@ -22,9 +22,6 @@
     <string name="nav_probleme">Problème</string>
     <string name="nav_joueurs">Joueurs</string>
 
-    <!-- En attendant le vrai contenu de chaque écran -->
-    <string name="probleme_a_venir">Le problème du jour arrive ici</string>
-
     <!-- Rôles des joueurs -->
     <string name="role_apprenti">Apprenti</string>
     <string name="role_joueur">Joueur</string>
@@ -71,6 +68,18 @@
     <string name="abandon_titre">Abandonner la partie ?</string>
     <string name="abandon_question">Si %1$s abandonne, %2$s gagne.</string>
     <string name="nouvelle_partie">Nouvelle partie</string>
+
+    <!-- Problème du jour -->
+    <string name="probleme_chargement">Chargement du problème du jour…</string>
+    <string name="probleme_erreur">Impossible de charger le problème. Vérifie ta connexion internet.</string>
+    <string name="reessayer">Réessayer</string>
+    <string name="probleme_a_toi_blancs">Les Blancs jouent : à toi !</string>
+    <string name="probleme_a_toi_noirs">Les Noirs jouent : à toi !</string>
+    <string name="probleme_bon_coup">Bon coup ! L\'adversaire répond…</string>
+    <string name="probleme_mauvais_coup">Ce n\'est pas le bon coup, essaie encore.</string>
+    <string name="probleme_resolu">Bravo, problème résolu !</string>
+    <string name="probleme_classement">Difficulté Lichess : %1$d</string>
+    <string name="recommencer">Recommencer</string>
 
     <!-- Joueurs -->
     <string name="ajouter_joueur">Ajouter un joueur</string>

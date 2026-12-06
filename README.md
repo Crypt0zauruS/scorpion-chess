@@ -10,3 +10,4 @@ Cours : 420-P56, Cégep Gérald-Godin, automne 2026
 
 Les pièces du plateau viennent du jeu « cburnett » de Colin M.L. Burnett (Wikimedia Commons, licence BSD).
 Les règles des échecs sont vérifiées par la bibliothèque chesslib.
+Le problème du jour vient de Lichess (lichess.org).
