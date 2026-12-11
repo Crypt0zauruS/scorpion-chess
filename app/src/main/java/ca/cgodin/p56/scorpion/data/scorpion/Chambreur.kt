@@ -16,9 +16,10 @@ data class ContexteVanne(
     val avantage: Int,
 )
 
-// Le Scorpion qui se moque des joueurs.
-// Une interface : le ViewModel appelle vanne() sans savoir d'où vient la phrase.
-// suspend : pour qu'une autre version puisse un jour attendre une réponse d'internet sans bloquer l'écran.
+// Le Scorpion qui se moque des joueurs. Deux versions existent :
+// ChambreurHorsLigne (des phrases écrites à l'avance) et OpenRouterChambreur (une IA sur internet).
+// Le ViewModel ne sait pas laquelle il a : il appelle juste vanne().
+// suspend : la version internet doit attendre la réponse sans bloquer l'écran.
 interface Chambreur {
     suspend fun vanne(contexte: ContexteVanne): String
 }
