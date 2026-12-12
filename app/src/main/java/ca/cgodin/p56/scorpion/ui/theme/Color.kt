@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 // Thème clair
 val PrimaryLight = Color(0xFF8A3B12)
 val OnPrimaryLight = Color(0xFFFFFFFF)
-val PrimaryContainerLight = Color(0xFFFFDBC8)
+val PrimaryContainerLight = Color(0xFFEE9A6B)
 val OnPrimaryContainerLight = Color(0xFF380D00)
 val SecondaryLight = Color(0xFF755846)
 val OnSecondaryLight = Color(0xFFFFFFFF)
