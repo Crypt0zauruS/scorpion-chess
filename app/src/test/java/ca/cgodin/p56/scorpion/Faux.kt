@@ -35,21 +35,8 @@ class FauxMoteur(private val delai: Long = 0) : Moteur {
 class FauxChambreur : Chambreur {
     var dernierContexte: ContexteVanne? = null
 
-    override suspend fun vanne(contexte: ContexteVanne): String {
+    override fun vanne(contexte: ContexteVanne): String {
         dernierContexte = contexte
-        return "Vanne pour ${contexte.nom}"
-    }
-}
-
-// Un faux Scorpion lent, comme une IA sur internet : la 1re vanne met delais[0] millisecondes à arriver,
-// la 2e met delais[1], et ainsi de suite.
-class FauxChambreurLent(private val delais: List<Long>) : Chambreur {
-    private var appels = 0
-
-    override suspend fun vanne(contexte: ContexteVanne): String {
-        val attente = delais[appels]
-        appels++
-        delay(attente)
         return "Vanne pour ${contexte.nom}"
     }
 }

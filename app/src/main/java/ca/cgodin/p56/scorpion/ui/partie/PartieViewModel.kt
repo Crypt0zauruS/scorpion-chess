@@ -16,15 +16,12 @@ import ca.cgodin.p56.scorpion.data.scorpion.ContexteVanne
 import ca.cgodin.p56.scorpion.data.scorpion.Evenement
 import ca.cgodin.p56.scorpion.ui.plateau.ciblesDe
 import ca.cgodin.p56.scorpion.ui.plateau.coupLegal
-import ca.cgodin.p56.scorpion.ui.plateau.descriptionDe
-import ca.cgodin.p56.scorpion.ui.plateau.materielPour
 import ca.cgodin.p56.scorpion.ui.plateau.piecesDe
 import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.Piece
 import com.github.bhlangonijr.chesslib.PieceType
 import com.github.bhlangonijr.chesslib.Side
 import com.github.bhlangonijr.chesslib.Square
-import com.github.bhlangonijr.chesslib.move.Move
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -89,13 +86,9 @@ class PartieViewModel(
     // La source de vérité : chesslib connaît les règles. L'écran ne reçoit qu'une copie de l'état.
     private var plateau = nouveauPlateau()
 
-    // Augmente à chaque nouvelle partie. Si une réponse (du moteur ou du Scorpion) arrive
-    // après qu'on a recommencé, on la reconnaît à son vieux numéro et on l'ignore.
+    // Augmente à chaque nouvelle partie. Si la réponse du moteur arrive après qu'on a recommencé,
+    // on la reconnaît à son vieux numéro et on l'ignore.
     private var numeroPartie = 0
-
-    // Même idée pour les vannes : augmente à chaque vanne demandée.
-    // Seule la réponse à la dernière demande a le droit de s'afficher (une réponse lente arrive parfois après la suivante).
-    private var numeroVanne = 0
 
     // _uiState est privé et modifiable, uiState est public et en lecture seule : seul le ViewModel modifie l'état.
     private val _uiState = MutableStateFlow(PartieUiState(pieces = piecesDe(plateau)))
@@ -206,8 +199,7 @@ class PartieViewModel(
         val coup = coupLegal(plateau, depart, arrivee)
         if (coup == null) return
         // On note qui joue et ce qui se passe AVANT de jouer, pour pouvoir le raconter au Scorpion.
-        val camp = plateau.sideToMove
-        val auteur = _uiState.value.joueurDe(camp)
+        val auteur = _uiState.value.joueurDe(plateau.sideToMove)
         val piece = plateau.getPiece(depart)
         // Une prise : la case d'arrivée est occupée, ou un pion change de colonne (la prise "en passant",
         // où la case d'arrivée est vide).
@@ -218,7 +210,7 @@ class PartieViewModel(
         _uiState.update { avecPlateau(it) }
 
         val etat = _uiState.value
-        if (etat.modeMoqueur && auteur != null) lancerVanne(auteur, camp, piece, coup, prise)
+        if (etat.modeMoqueur && auteur != null) commenter(auteur, prise)
         if (etat.statut == StatutPartie.EN_COURS && etat.auTourDeLOrdinateur) faireJouerOrdinateur()
     }
 
@@ -241,9 +233,9 @@ class PartieViewModel(
         }
     }
 
-    // Le Scorpion commente le coup qui vient d'être joué. Sa réponse peut prendre une seconde
-    // (internet), donc elle arrive dans une coroutine, sans bloquer la partie.
-    private fun lancerVanne(auteur: Joueur, camp: Side, piece: Piece, coup: Move, prise: Boolean) {
+    // Le Scorpion commente le coup qui vient d'être joué.
+    // On regarde le plus important d'abord : un mat est aussi un échec, mais c'est le mat qu'on raconte.
+    private fun commenter(auteur: Joueur, prise: Boolean) {
         val etat = _uiState.value
         val evenement = if (etat.statut == StatutPartie.MAT) {
             Evenement.MAT
@@ -254,20 +246,8 @@ class PartieViewModel(
         } else {
             Evenement.COUP
         }
-        val contexte = ContexteVanne(
-            nom = auteur.nom,
-            role = auteur.role,
-            description = descriptionDe(piece, coup),
-            evenement = evenement,
-            avantage = materielPour(plateau, camp),
-        )
-        val partie = numeroPartie
-        numeroVanne++
-        val vanneDemandee = numeroVanne
-        viewModelScope.launch {
-            val texte = chambreur.vanne(contexte)
-            if (partie == numeroPartie && vanneDemandee == numeroVanne) _uiState.update { it.copy(vanne = texte) }
-        }
+        val vanne = chambreur.vanne(ContexteVanne(nom = auteur.nom, role = auteur.role, evenement = evenement))
+        _uiState.update { it.copy(vanne = vanne) }
     }
 
     private fun nouveauPlateau(): Board {

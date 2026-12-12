@@ -14,24 +14,10 @@
  * limitations under the License.
  */
 
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
-}
-
-// La clé OpenRouter ne doit jamais aller sur GitHub. On la range dans local.properties
-// (ce fichier est ignoré par Git) et on la lit ici, au moment de compiler.
-// Exemple de lignes dans local.properties :
-//   openrouter.cle=sk-or-...
-//   openrouter.modele=mistralai/mistral-nemo
-// Sans clé, l'appli marche quand même : le Scorpion prend ses phrases écrites d'avance.
-val proprietesLocales = Properties()
-val fichierLocal = rootProject.file("local.properties")
-if (fichierLocal.exists()) {
-    fichierLocal.inputStream().use { proprietesLocales.load(it) }
 }
 
 android {
@@ -48,12 +34,6 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-
-        // BuildConfig.OPENROUTER_CLE et BuildConfig.OPENROUTER_MODELE seront lisibles dans le code Kotlin.
-        val cle = proprietesLocales.getProperty("openrouter.cle", "")
-        val modele = proprietesLocales.getProperty("openrouter.modele", "mistralai/mistral-nemo")
-        buildConfigField("String", "OPENROUTER_CLE", "\"$cle\"")
-        buildConfigField("String", "OPENROUTER_MODELE", "\"$modele\"")
     }
 
     buildTypes {
@@ -74,7 +54,6 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = rootProject.extra["compose_compiler_version"].toString()
@@ -109,7 +88,7 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
 
-    // Réseau (Lichess et OpenRouter)
+    // Réseau (Lichess)
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 

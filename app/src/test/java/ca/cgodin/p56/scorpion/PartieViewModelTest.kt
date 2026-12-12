@@ -413,7 +413,7 @@ class PartieViewModelTest {
         jouer(viewModel, Square.E2, Square.E4)
 
         assertEquals("Vanne pour Maxence", etatDe(viewModel).vanne)
-        assertEquals("le pion de e2 en e4", chambreur.dernierContexte?.description)
+        assertEquals(Role.JOUEUR, chambreur.dernierContexte?.role)
         assertEquals(Evenement.COUP, chambreur.dernierContexte?.evenement)
     }
 
@@ -427,7 +427,6 @@ class PartieViewModelTest {
 
         assertEquals(Evenement.PRISE, chambreur.dernierContexte?.evenement)
         assertEquals("Maxence", chambreur.dernierContexte?.nom)
-        assertEquals(1, chambreur.dernierContexte?.avantage)
     }
 
     // La prise "en passant" : le pion arrive sur une case vide, mais il prend quand même le pion d'à côté.
@@ -445,24 +444,26 @@ class PartieViewModelTest {
         assertNull(etatDe(viewModel).pieces[Square.D5])
     }
 
-    // Une vanne lente (internet) arrive après celle du coup suivant : elle ne doit pas la remplacer.
+    // La dame blanche arrive en h5 : plus rien ne la sépare du roi noir.
     @Test
-    fun uneVanneEnRetardNeRemplacePasLaPlusRecente() = runTest {
-        // Le premier commentaire met 2 secondes à arriver, le deuxième arrive tout de suite.
-        val lent = FauxChambreurLent(listOf(2000L, 0L))
-        val viewModel = PartieViewModel(DepotJoueursEnMemoire(listOf(maxence, magalie)), moteur, lent)
-        viewModel.choisirBlancs(maxence)
-        viewModel.choisirNoirs(magalie)
-        viewModel.commencer()
+    fun unEchecEstRaconteAuScorpion() {
+        val viewModel = lancee()
 
         jouer(viewModel, Square.E2, Square.E4)
-        jouer(viewModel, Square.E7, Square.E5)
-        assertEquals("Vanne pour Magalie", etatDe(viewModel).vanne)
+        jouer(viewModel, Square.F7, Square.F5)
+        jouer(viewModel, Square.D1, Square.H5)
 
-        advanceTimeBy(2000)
-        runCurrent()
+        assertEquals(Evenement.ECHEC, chambreur.dernierContexte?.evenement)
+    }
 
-        assertEquals("Vanne pour Magalie", etatDe(viewModel).vanne)
+    // Le mat du berger : la dame prend en f7. C'est une prise, un échec et un mat : le Scorpion raconte le mat.
+    @Test
+    fun leMatPasseAvantLEchecEtLaPrise() {
+        val viewModel = lancee("r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4")
+
+        jouer(viewModel, Square.H5, Square.F7)
+
+        assertEquals(Evenement.MAT, chambreur.dernierContexte?.evenement)
     }
 
     @Test
