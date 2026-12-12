@@ -11,7 +11,7 @@ Cours : 420-P56, Cégep Gérald-Godin, automne 2026
 - Ouvrir le projet dans Android Studio et attendre la synchronisation (il faut Internet : chesslib vient de JitPack).
 - Lancer sur un émulateur API 34, tenu debout pour les tests d'interface.
 - Pour prendre une vraie photo, régler la caméra arrière de l'émulateur sur la webcam (Webcam0).
-- L'onglet Problème a besoin d'Internet (problème du jour de Lichess).
+- L'onglet Problème charge le problème du jour de Lichess. Si Lichess ne répond pas, il prend un problème de secours rangé dans l'appli (un fichier JSON).
 
 ## Crédits
 

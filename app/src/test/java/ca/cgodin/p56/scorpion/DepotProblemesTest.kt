@@ -1,21 +1,29 @@
 package ca.cgodin.p56.scorpion
 
 import ca.cgodin.p56.scorpion.data.probleme.DepotProblemesLichess
+import ca.cgodin.p56.scorpion.data.probleme.DepotProblemesSecours
 import ca.cgodin.p56.scorpion.data.probleme.LichessApi
 import ca.cgodin.p56.scorpion.data.probleme.PuzzleLichess
 import ca.cgodin.p56.scorpion.data.probleme.ReponseLichess
+import com.github.bhlangonijr.chesslib.Board
+import com.github.bhlangonijr.chesslib.move.Move
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.io.IOException
 
 // Un faux service Lichess, comme le faux service de Bookshelf : il renvoie une réponse fixe, sans internet.
-class FauxLichessApi(private val reponse: ReponseLichess) : LichessApi {
-    override suspend fun problemeDuJour(): ReponseLichess = reponse
+// reponse = null : il imite une panne de réseau.
+class FauxLichessApi(private val reponse: ReponseLichess?) : LichessApi {
+    override suspend fun problemeDuJour(): ReponseLichess = reponse ?: throw IOException("pas de réseau")
 }
 
 class DepotProblemesTest {
+
+    // Le vrai fichier de secours de l'appli.
+    private val secours = DepotProblemesSecours(File("src/main/assets/probleme_secours.json").readText())
 
     @Test
     fun leDepotTraduitLaReponseDeLichess() = runTest {
@@ -25,7 +33,7 @@ class DepotProblemesTest {
             solution = listOf("f1f4", "e4c2", "f4d4"),
             rating = 1778,
         )
-        val depot = DepotProblemesLichess(FauxLichessApi(ReponseLichess(puzzle)))
+        val depot = DepotProblemesLichess(FauxLichessApi(ReponseLichess(puzzle)), secours)
 
         val probleme = depot.problemeDuJour()
 
@@ -36,17 +44,33 @@ class DepotProblemesTest {
     }
 
     @Test
-    fun unProblemeSansPositionDonneUneErreur() = runTest {
-        val puzzle = PuzzleLichess(id = "abc", fen = null, solution = listOf("e2e4"), rating = 1500)
-        val depot = DepotProblemesLichess(FauxLichessApi(ReponseLichess(puzzle)))
+    fun sansInternetOnPrendLeProblemeDeSecours() = runTest {
+        val depot = DepotProblemesLichess(FauxLichessApi(null), secours)
 
-        // Le dépôt doit lancer une IOException : le ViewModel affichera alors l'écran d'erreur.
-        var erreur = false
-        try {
-            depot.problemeDuJour()
-        } catch (e: IOException) {
-            erreur = true
+        assertEquals("HminM", depot.problemeDuJour().id)
+    }
+
+    @Test
+    fun unProblemeSansPositionEstRemplaceParLeSecours() = runTest {
+        val puzzle = PuzzleLichess(id = "abc", fen = null, solution = listOf("e2e4"), rating = 1500)
+        val depot = DepotProblemesLichess(FauxLichessApi(ReponseLichess(puzzle)), secours)
+
+        assertEquals("HminM", depot.problemeDuJour().id)
+    }
+
+    // On joue toute la solution du fichier : chaque coup doit être légal, et le dernier doit faire mat.
+    @Test
+    fun laSolutionDuProblemeDeSecoursFaitMat() = runTest {
+        val probleme = secours.problemeDuJour()
+        val plateau = Board()
+        plateau.loadFromFen(probleme.fen)
+
+        for (texte in probleme.solution) {
+            val coup = Move(texte, plateau.sideToMove)
+            assertTrue(coup in plateau.legalMoves())
+            plateau.doMove(coup)
         }
-        assertTrue(erreur)
+
+        assertTrue(plateau.isMated)
     }
 }
