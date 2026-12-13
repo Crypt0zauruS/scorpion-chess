@@ -24,11 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,57 +34,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.cgodin.p56.scorpion.R
 import ca.cgodin.p56.scorpion.data.joueurs.Joueur
 import ca.cgodin.p56.scorpion.data.joueurs.Role
 import ca.cgodin.p56.scorpion.ui.theme.ScorpionTheme
-
-// L'écran Joueurs au complet : il prend le ViewModel et choisit quoi afficher.
-// Pour l'instant, il n'y a pas encore de navigation : un simple état choisit entre la liste et le formulaire.
-// rememberSaveable : si on tourne le téléphone, on reste sur le même affichage.
-@Composable
-fun JoueursScreen(
-    modifier: Modifier = Modifier,
-    viewModel: JoueursViewModel = viewModel(factory = JoueursViewModel.Factory),
-) {
-    val joueurs by viewModel.joueurs.collectAsState()
-    val formulaire by viewModel.formulaire.collectAsState()
-    var formulaireOuvert by rememberSaveable { mutableStateOf(false) }
-
-    if (formulaireOuvert) {
-        FormulaireJoueurEcran(
-            formulaire = formulaire,
-            surNom = viewModel::changerNom,
-            surRole = viewModel::changerRole,
-            surPhoto = viewModel::changerPhoto,
-            surEnregistrer = {
-                viewModel.enregistrer()
-                formulaireOuvert = false
-            },
-            surAnnuler = {
-                // On vide le formulaire : ce qu'on a annulé ne doit pas revenir plus tard.
-                viewModel.nouveauJoueur()
-                formulaireOuvert = false
-            },
-            modifier = modifier,
-        )
-    } else {
-        ListeJoueurs(
-            joueurs = joueurs,
-            surAjouter = {
-                viewModel.nouveauJoueur()
-                formulaireOuvert = true
-            },
-            surModifier = { joueur ->
-                viewModel.modifierJoueur(joueur)
-                formulaireOuvert = true
-            },
-            surSupprimer = viewModel::supprimer,
-            modifier = modifier,
-        )
-    }
-}
 
 // La liste des joueurs (le "Read" du CRUD), avec les boutons pour ajouter, modifier et supprimer.
 // Cet écran ne connaît pas le ViewModel : il reçoit la liste et prévient quand on touche un bouton.
