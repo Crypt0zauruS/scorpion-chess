@@ -13,6 +13,14 @@ Cours : 420-P56, Cégep Gérald-Godin, automne 2026
 - Pour prendre une vraie photo, régler la caméra arrière de l'émulateur sur la webcam (Webcam0).
 - L'onglet Problème charge le problème du jour de Lichess. Si Lichess ne répond pas, il prend un problème de secours rangé dans l'appli (un fichier JSON).
 
+## Diagrammes
+
+- [Contexte](docs/diagrammes/1-contexte.png)
+- [Cas d'utilisation](docs/diagrammes/2-cas-utilisation.png)
+- [Classes](docs/diagrammes/3-classes.png)
+- [États d'une partie](docs/diagrammes/4-etats-partie.png)
+- [Séquence d'un coup](docs/diagrammes/5-sequence-coup.png)
+
 ## Crédits
 
 Les pièces du plateau viennent du jeu « cburnett » de Colin M.L. Burnett (Wikimedia Commons, licence BSD).
