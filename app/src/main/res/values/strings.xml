@@ -63,7 +63,6 @@
     <string name="pat">Pat, partie nulle</string>
     <string name="nulle">Partie nulle</string>
     <string name="ordinateur_reflechit">Le Scorpion réfléchit…</string>
-    <string name="vanne_du_scorpion">Le Scorpion : %1$s</string>
     <string name="abandonner">Abandonner</string>
     <string name="abandon_titre">Abandonner la partie ?</string>
     <string name="abandon_question">Si %1$s abandonne, %2$s gagne.</string>

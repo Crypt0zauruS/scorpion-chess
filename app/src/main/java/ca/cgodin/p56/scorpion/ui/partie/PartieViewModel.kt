@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 // Les étapes d'une partie, comme dans le diagramme d'états : on choisit les joueurs, on joue, c'est fini.
 enum class StatutPartie { PREPARATION, EN_COURS, MAT, PAT, NULLE, ABANDON }
@@ -205,12 +206,15 @@ class PartieViewModel(
         // où la case d'arrivée est vide).
         val prise = plateau.getPiece(arrivee) != Piece.NONE ||
             (piece.pieceType == PieceType.PAWN && depart.file != arrivee.file)
+        // Le roque : c'est le seul coup où le roi avance de deux colonnes.
+        // abs : la distance, que le roi parte d'un côté ou de l'autre.
+        val roque = piece.pieceType == PieceType.KING && abs(depart.file.ordinal - arrivee.file.ordinal) == 2
 
         plateau.doMove(coup)
         _uiState.update { avecPlateau(it) }
 
         val etat = _uiState.value
-        if (etat.modeMoqueur && auteur != null) commenter(auteur, prise)
+        if (etat.modeMoqueur && auteur != null) commenter(auteur, prise, roque)
         if (etat.statut == StatutPartie.EN_COURS && etat.auTourDeLOrdinateur) faireJouerOrdinateur()
     }
 
@@ -235,12 +239,14 @@ class PartieViewModel(
 
     // Le Scorpion commente le coup qui vient d'être joué.
     // On regarde le plus important d'abord : un mat est aussi un échec, mais c'est le mat qu'on raconte.
-    private fun commenter(auteur: Joueur, prise: Boolean) {
+    private fun commenter(auteur: Joueur, prise: Boolean, roque: Boolean) {
         val etat = _uiState.value
         val evenement = if (etat.statut == StatutPartie.MAT) {
             Evenement.MAT
         } else if (etat.echec) {
             Evenement.ECHEC
+        } else if (roque) {
+            Evenement.ROQUE
         } else if (prise) {
             Evenement.PRISE
         } else {

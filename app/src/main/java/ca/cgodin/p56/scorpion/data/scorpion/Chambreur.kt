@@ -3,7 +3,7 @@ package ca.cgodin.p56.scorpion.data.scorpion
 import ca.cgodin.p56.scorpion.data.joueurs.Role
 
 // Ce qui vient de se passer sur le plateau, du plus important au moins important.
-enum class Evenement { MAT, ECHEC, PRISE, COUP }
+enum class Evenement { MAT, ECHEC, ROQUE, PRISE, COUP }
 
 // Tout ce que le Scorpion sait du coup qu'il va commenter : qui a joué, son rôle, et ce qui vient de se passer.
 data class ContexteVanne(

@@ -456,6 +456,35 @@ class PartieViewModelTest {
         assertEquals(Evenement.ECHEC, chambreur.dernierContexte?.evenement)
     }
 
+    // Le roi va de e1 à g1, et la tour passe de l'autre côté, en f1.
+    @Test
+    fun leRoqueEstRaconteAuScorpion() {
+        val viewModel = lancee()
+
+        jouer(viewModel, Square.E2, Square.E4)
+        jouer(viewModel, Square.E7, Square.E5)
+        jouer(viewModel, Square.G1, Square.F3)
+        jouer(viewModel, Square.B8, Square.C6)
+        jouer(viewModel, Square.F1, Square.C4)
+        jouer(viewModel, Square.F8, Square.C5)
+        jouer(viewModel, Square.E1, Square.G1)
+
+        assertEquals(Evenement.ROQUE, chambreur.dernierContexte?.evenement)
+        assertEquals(Piece.WHITE_ROOK, etatDe(viewModel).pieces[Square.F1])
+    }
+
+    // Un roi qui avance d'une seule case ne roque pas : c'est un coup ordinaire.
+    @Test
+    fun unPetitCoupDeRoiNEstPasUnRoque() {
+        val viewModel = lancee()
+
+        jouer(viewModel, Square.E2, Square.E4)
+        jouer(viewModel, Square.E7, Square.E5)
+        jouer(viewModel, Square.E1, Square.E2)
+
+        assertEquals(Evenement.COUP, chambreur.dernierContexte?.evenement)
+    }
+
     // Le mat du berger : la dame prend en f7. C'est une prise, un échec et un mat : le Scorpion raconte le mat.
     @Test
     fun leMatPasseAvantLEchecEtLaPrise() {

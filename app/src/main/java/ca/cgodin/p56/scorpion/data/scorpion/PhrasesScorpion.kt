@@ -20,6 +20,11 @@ object PhrasesScorpion {
                 "Échec ! Bien joué {nom}, le roi adverse tremble !",
                 "Échec ! Tu commences à prendre tes marques, {nom} !",
             )
+            Evenement.ROQUE -> listOf(
+                "Un roque ! Ton roi est bien à l'abri, {nom} !",
+                "Bien vu, {nom} ! Le roi rentre dans sa carapace !",
+                "Le roque, déjà ? Tu apprends vite, {nom} !",
+            )
             Evenement.PRISE -> listOf(
                 "Miam, {nom} a mangé une pièce. Continue comme ça !",
                 "Une pièce de moins ! Le Scorpion est impressionné !",
@@ -48,6 +53,11 @@ object PhrasesScorpion {
                 "Échec ! {nom} se prend pour un grand maître maintenant ?",
                 "Échec ! Tu essaies de m'impressionner, {nom} ?",
                 "Échec ! Le roi adverse a perdu son sourire, {nom}.",
+            )
+            Evenement.ROQUE -> listOf(
+                "Un roque ! {nom} met son roi à l'abri. Il sait ce qui l'attend ?",
+                "Le roi se cache derrière sa tour. Courageux, {nom} !",
+                "Roque ! Le Scorpion aussi aime se cacher sous une pierre.",
             )
             Evenement.PRISE -> listOf(
                 "{nom} prend une pièce. Même une horloge arrêtée a raison deux fois par jour.",
@@ -79,6 +89,11 @@ object PhrasesScorpion {
                 "Un échec, {nom} ? C'est tout ce qu'un Maître sait faire ?",
                 "Échec ! C'est tout ? Je m'attendais à mieux !",
                 "Le roi tremble. Mais le Scorpion reste de marbre.",
+            )
+            Evenement.ROQUE -> listOf(
+                "Un roque. Même les Maîtres ont peur, {nom} ?",
+                "Le roi prend la fuite. Quelle majesté !",
+                "Roque. Dans le manuel, c'est à la première page, {nom}.",
             )
             Evenement.PRISE -> listOf(
                 "Une prise. Le Scorpion attendait mieux d'un Maître, {nom}.",

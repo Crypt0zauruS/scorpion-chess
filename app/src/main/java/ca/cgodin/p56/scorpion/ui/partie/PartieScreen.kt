@@ -330,16 +330,17 @@ private fun InfosPartie(uiState: PartieUiState, nomOrdinateur: String) {
         val vanne = uiState.vanne
         if (vanne != null) {
             Card(modifier = Modifier.fillMaxWidth()) {
-                // 3 lignes au plus, comme les titres de livres dans Bookshelf : une longue vanne ne pousse pas le plateau.
-                Text(
-                    text = stringResource(R.string.vanne_du_scorpion, vanne),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .padding(12.dp)
-                        .testTag("vanne"),
-                )
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(text = nomOrdinateur, style = MaterialTheme.typography.labelLarge)
+                    // 3 lignes au plus, comme les titres de livres dans Bookshelf : une longue vanne ne pousse pas le plateau.
+                    Text(
+                        text = vanne,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("vanne"),
+                    )
+                }
             }
         }
     }
