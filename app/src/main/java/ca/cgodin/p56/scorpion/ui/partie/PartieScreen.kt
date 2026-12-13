@@ -4,8 +4,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,11 +33,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.cgodin.p56.scorpion.R
 import ca.cgodin.p56.scorpion.data.joueurs.Joueur
+import ca.cgodin.p56.scorpion.data.joueurs.Role
 import ca.cgodin.p56.scorpion.ui.plateau.Plateau
+import ca.cgodin.p56.scorpion.ui.plateau.piecesDe
+import ca.cgodin.p56.scorpion.ui.theme.ScorpionTheme
+import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.Side
 import com.github.bhlangonijr.chesslib.Square
 
@@ -231,18 +238,16 @@ fun PartieEnCours(
     // c'est le hissage d'état (state hoisting) de Tip Time.
     var confirmerAbandon by rememberSaveable { mutableStateOf(false) }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-    ) {
-        InfosPartie(uiState, nomOrdinateur)
-        // La Box prend toute la hauteur qui reste entre les messages et les boutons.
-        // Le plateau carré se met en bas de la Box, juste au-dessus des boutons :
-        // il ne bouge pas quand le message du haut change de taille (une vanne d'une ou trois lignes).
-        Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
+    // BoxWithConstraints donne la largeur et la hauteur disponibles.
+    // Plus large que haut (téléphone couché, tablette en paysage) : le plateau passe à côté des infos.
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val paysage = maxWidth > maxHeight
+
+        // Les trois morceaux de l'écran, décrits une seule fois puis placés selon l'orientation.
+        val infos: @Composable () -> Unit = {
+            InfosPartie(uiState, nomOrdinateur)
+        }
+        val plateau: @Composable () -> Unit = {
             Plateau(
                 pieces = uiState.pieces,
                 caseChoisie = uiState.caseChoisie,
@@ -250,14 +255,59 @@ fun PartieEnCours(
                 surCaseTouchee = surCaseTouchee,
             )
         }
-        BoutonsPartie(
-            uiState = uiState,
-            nomOrdinateur = nomOrdinateur,
-            confirmerAbandon = confirmerAbandon,
-            surConfirmerAbandon = { confirmerAbandon = it },
-            surAbandonner = surAbandonner,
-            surNouvellePartie = surNouvellePartie,
-        )
+        val boutons: @Composable () -> Unit = {
+            BoutonsPartie(
+                uiState = uiState,
+                nomOrdinateur = nomOrdinateur,
+                confirmerAbandon = confirmerAbandon,
+                surConfirmerAbandon = { confirmerAbandon = it },
+                surAbandonner = surAbandonner,
+                surNouvellePartie = surNouvellePartie,
+            )
+        }
+
+        if (paysage) {
+            // Paysage : le plateau à gauche, les infos et les boutons à droite.
+            // La colonne de droite défile si l'écran est trop bas pour tout montrer.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    plateau()
+                }
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    infos()
+                    boutons()
+                }
+            }
+        } else {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+            ) {
+                infos()
+                // La Box prend toute la hauteur qui reste entre les messages et les boutons.
+                // Le plateau carré se met en bas de la Box, juste au-dessus des boutons :
+                // il ne bouge pas quand le message du haut change de taille (une vanne d'une ou trois lignes).
+                Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
+                    plateau()
+                }
+                boutons()
+            }
+        }
     }
 }
 
@@ -382,3 +432,30 @@ private fun BoutonAbandon(
 // Une fonction ordinaire (pas @Composable) : le nom de l'ordinateur lui est donné en paramètre.
 private fun nomDe(uiState: PartieUiState, camp: Side, nomOrdinateur: String): String =
     uiState.joueurDe(camp)?.nom ?: nomOrdinateur
+
+// Un état de partie pour les previews : les deux joueurs, la position de départ et une vanne du Scorpion.
+// Une fonction et pas une val : l'exemple n'est construit que dans les previews, jamais au lancement de l'appli.
+private fun partieExemple() = PartieUiState(
+    blancs = Joueur(id = 1, nom = "Magalie", role = Role.MAITRE),
+    noirs = Joueur(id = 2, nom = "Maxence", role = Role.JOUEUR),
+    pieces = piecesDe(Board()),
+    statut = StatutPartie.EN_COURS,
+    vanne = "Intéressant, Magalie... Non, en fait, pas tant que ça.",
+)
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 740)
+@Composable
+private fun PartieEnCoursPortraitPreview() {
+    ScorpionTheme {
+        PartieEnCours(uiState = partieExemple(), surCaseTouchee = {}, surAbandonner = {}, surNouvellePartie = {})
+    }
+}
+
+// Le téléphone couché : le plateau est à côté des infos.
+@Preview(showBackground = true, widthDp = 800, heightDp = 360)
+@Composable
+private fun PartieEnCoursPaysagePreview() {
+    ScorpionTheme {
+        PartieEnCours(uiState = partieExemple(), surCaseTouchee = {}, surAbandonner = {}, surNouvellePartie = {})
+    }
+}

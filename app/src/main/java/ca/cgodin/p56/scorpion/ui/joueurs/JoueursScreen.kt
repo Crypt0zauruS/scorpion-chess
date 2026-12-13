@@ -1,5 +1,6 @@
 package ca.cgodin.p56.scorpion.ui.joueurs
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -155,7 +158,10 @@ private fun CarteJoueur(
     surSupprimer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(
+        colors = couleursSelonLeRole(joueur.role),
+        modifier = modifier.fillMaxWidth(),
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -180,15 +186,56 @@ private fun CarteJoueur(
     }
 }
 
+// La couleur de la carte dépend du rôle : olive pour l'Apprenti, beige pour le Joueur, roux pour le Maître.
+// On reprend les couleurs du thème (Color.kt) : elles changent toutes seules en mode sombre,
+// et le contraste entre le texte et le fond a déjà été vérifié.
+// On donne aussi contentColor : c'est la couleur du texte et des icônes posés sur la carte.
+@Composable
+private fun couleursSelonLeRole(role: Role): CardColors {
+    val couleurs = MaterialTheme.colorScheme
+    return when (role) {
+        Role.APPRENTI -> CardDefaults.cardColors(
+            containerColor = couleurs.tertiaryContainer,
+            contentColor = couleurs.onTertiaryContainer,
+        )
+        Role.JOUEUR -> CardDefaults.cardColors(
+            containerColor = couleurs.surfaceVariant,
+            contentColor = couleurs.onSurfaceVariant,
+        )
+        Role.MAITRE -> CardDefaults.cardColors(
+            containerColor = couleurs.primaryContainer,
+            contentColor = couleurs.onPrimaryContainer,
+        )
+    }
+}
+
+// Un joueur de chaque rôle, pour voir les trois couleurs dans les previews.
+private val joueursExemple = listOf(
+    Joueur(id = 1, nom = "Léa", role = Role.APPRENTI),
+    Joueur(id = 2, nom = "Maxence", role = Role.JOUEUR),
+    Joueur(id = 3, nom = "Magalie", role = Role.MAITRE),
+)
+
 @Preview(showBackground = true)
 @Composable
 private fun ListeJoueursPreview() {
     ScorpionTheme {
         ListeJoueurs(
-            joueurs = listOf(
-                Joueur(id = 1, nom = "Maxence", role = Role.JOUEUR),
-                Joueur(id = 2, nom = "Magalie", role = Role.MAITRE),
-            ),
+            joueurs = joueursExemple,
+            surAjouter = {},
+            surModifier = {},
+            surSupprimer = {},
+        )
+    }
+}
+
+// Même liste en mode sombre.
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ListeJoueursSombrePreview() {
+    ScorpionTheme {
+        ListeJoueurs(
+            joueurs = joueursExemple,
             surAjouter = {},
             surModifier = {},
             surSupprimer = {},

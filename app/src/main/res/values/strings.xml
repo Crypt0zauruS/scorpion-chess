@@ -99,5 +99,6 @@
     <string name="formulaire_incomplet">Il faut un nom et une photo pour enregistrer.</string>
     <string name="enregistrer">Enregistrer</string>
     <string name="annuler">Annuler</string>
+    <string name="joueurs_detail_vide">Ajoute un joueur, ou touche le crayon d\'un profil pour le modifier.</string>
 
 </resources>

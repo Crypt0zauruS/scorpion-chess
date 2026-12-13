@@ -2,9 +2,14 @@ package ca.cgodin.p56.scorpion.ui.probleme
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -15,10 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.cgodin.p56.scorpion.R
 import ca.cgodin.p56.scorpion.ui.plateau.Plateau
+import ca.cgodin.p56.scorpion.ui.plateau.piecesDe
+import ca.cgodin.p56.scorpion.ui.theme.ScorpionTheme
+import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.Side
 import com.github.bhlangonijr.chesslib.Square
 
@@ -38,7 +47,7 @@ fun ProblemeScreen(
     )
 }
 
-// Un écran différent pour chacun des 3 états, comme dans Mars Photos et Bookshelf.
+// Un écran différent pour chacun des 3 états.
 @Composable
 fun ProblemeContenu(
     uiState: ProblemeUiState,
@@ -81,15 +90,14 @@ private fun ProblemePret(
     // Si le joueur a les Noirs, on retourne le plateau pour qu'il ait ses pièces en bas.
     val retourne = uiState.couleurJoueur == Side.BLACK
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier.fillMaxSize().padding(16.dp),
-    ) {
-        InfosProbleme(uiState)
-        // La Box prend la hauteur qui reste entre le message et le bouton.
-        // Le plateau se met en bas de la Box, juste au-dessus du bouton, comme dans la Partie.
-        Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
+    // Comme dans la Partie : plus large que haut (téléphone couché), le plateau passe à côté des infos.
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val paysage = maxWidth > maxHeight
+
+        val infos: @Composable () -> Unit = {
+            InfosProbleme(uiState)
+        }
+        val plateau: @Composable () -> Unit = {
             Plateau(
                 pieces = uiState.pieces,
                 caseChoisie = uiState.caseChoisie,
@@ -98,7 +106,47 @@ private fun ProblemePret(
                 retourne = retourne,
             )
         }
-        OutlinedButton(onClick = surRecommencer) { Text(stringResource(R.string.recommencer)) }
+        val boutonRecommencer: @Composable () -> Unit = {
+            OutlinedButton(onClick = surRecommencer) { Text(stringResource(R.string.recommencer)) }
+        }
+
+        if (paysage) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    plateau()
+                }
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    infos()
+                    boutonRecommencer()
+                }
+            }
+        } else {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+            ) {
+                infos()
+                // La Box prend la hauteur qui reste entre le message et le bouton.
+                // Le plateau se met en bas de la Box, juste au-dessus du bouton, comme dans la Partie.
+                Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
+                    plateau()
+                }
+                boutonRecommencer()
+            }
+        }
     }
 }
 
@@ -120,5 +168,30 @@ private fun InfosProbleme(uiState: ProblemeUiState.Pret) {
             text = stringResource(R.string.probleme_classement, uiState.classement),
             style = MaterialTheme.typography.bodyMedium,
         )
+    }
+}
+
+// Une fonction et pas une val : l'exemple n'est construit que dans les previews, jamais au lancement de l'appli.
+private fun problemeExemple() = ProblemeUiState.Pret(
+    pieces = piecesDe(Board()),
+    couleurJoueur = Side.WHITE,
+    classement = 1778,
+    etape = EtapeProbleme.A_TOI,
+)
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 740)
+@Composable
+private fun ProblemePortraitPreview() {
+    ScorpionTheme {
+        ProblemeContenu(uiState = problemeExemple(), surCaseTouchee = {}, surReessayer = {}, surRecommencer = {})
+    }
+}
+
+// Le téléphone couché : le plateau est à côté des infos.
+@Preview(showBackground = true, widthDp = 800, heightDp = 360)
+@Composable
+private fun ProblemePaysagePreview() {
+    ScorpionTheme {
+        ProblemeContenu(uiState = problemeExemple(), surCaseTouchee = {}, surReessayer = {}, surRecommencer = {})
     }
 }
