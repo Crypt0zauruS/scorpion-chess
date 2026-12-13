@@ -10,11 +10,13 @@ import java.io.IOException
 // solution : les coups à jouer, chacun écrit case de départ + case d'arrivée, par exemple "g6f4".
 // Une promotion a une 5e lettre pour la nouvelle pièce : "e7e8q" (dame), "e7e8n" (cavalier).
 // Le joueur joue les coups 0, 2, 4... et l'adversaire répond avec les coups 1, 3, 5...
+// deSecours : vrai si le problème vient du fichier de l'appli et pas de Lichess. L'écran le dit au joueur.
 data class ProblemeDuJour(
     val id: String,
     val fen: String,
     val solution: List<String>,
     val classement: Int,
+    val deSecours: Boolean = false,
 )
 
 // Comme pour les joueurs : le ViewModel ne connaît que cette interface.
@@ -49,7 +51,7 @@ class DepotProblemesLichess(
 // Il a le même format que la réponse de Lichess, donc Gson le lit avec les mêmes data class.
 class DepotProblemesSecours(private val json: String) : DepotProblemes {
     override suspend fun problemeDuJour(): ProblemeDuJour =
-        traduire(Gson().fromJson(json, ReponseLichess::class.java))
+        traduire(Gson().fromJson(json, ReponseLichess::class.java)).copy(deSecours = true)
 }
 
 // Passe de la réponse de Lichess à notre ProblemeDuJour. Les deux dépôts s'en servent.

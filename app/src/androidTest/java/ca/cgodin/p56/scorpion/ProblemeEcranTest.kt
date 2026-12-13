@@ -77,6 +77,13 @@ class ProblemeEcranTest {
     }
 
     @Test
+    fun leProblemeDeSecoursEstAnnonce() {
+        afficher(pret(Side.WHITE).copy(deSecours = true))
+
+        regle.onNodeWithText(texte(R.string.probleme_secours)).assertIsDisplayed()
+    }
+
+    @Test
     fun unProblemeResoluLeDit() {
         afficher(pret(Side.WHITE, EtapeProbleme.RESOLU))
 

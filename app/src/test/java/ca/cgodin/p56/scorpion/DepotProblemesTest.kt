@@ -9,6 +9,7 @@ import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.move.Move
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -41,13 +42,17 @@ class DepotProblemesTest {
         assertEquals(puzzle.fen, probleme.fen)
         assertEquals(listOf("f1f4", "e4c2", "f4d4"), probleme.solution)
         assertEquals(1778, probleme.classement)
+        assertFalse(probleme.deSecours)
     }
 
     @Test
     fun sansInternetOnPrendLeProblemeDeSecours() = runTest {
         val depot = DepotProblemesLichess(FauxLichessApi(null), secours)
 
-        assertEquals("HminM", depot.problemeDuJour().id)
+        val probleme = depot.problemeDuJour()
+
+        assertEquals("HminM", probleme.id)
+        assertTrue(probleme.deSecours)
     }
 
     @Test

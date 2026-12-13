@@ -78,6 +78,7 @@
     <string name="probleme_mauvais_coup">Ce n\'est pas le bon coup, essaie encore.</string>
     <string name="probleme_resolu">Bravo, problème résolu !</string>
     <string name="probleme_classement">Difficulté Lichess : %1$d</string>
+    <string name="probleme_secours">Lichess ne répond pas : voici un problème de secours.</string>
     <string name="recommencer">Recommencer</string>
 
     <!-- Joueurs -->

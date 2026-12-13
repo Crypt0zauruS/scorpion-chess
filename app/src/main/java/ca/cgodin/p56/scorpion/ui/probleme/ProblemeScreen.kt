@@ -168,6 +168,9 @@ private fun InfosProbleme(uiState: ProblemeUiState.Pret) {
             text = stringResource(R.string.probleme_classement, uiState.classement),
             style = MaterialTheme.typography.bodyMedium,
         )
+        if (uiState.deSecours) {
+            Text(text = stringResource(R.string.probleme_secours), style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 

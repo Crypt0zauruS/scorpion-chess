@@ -45,6 +45,8 @@ sealed interface ProblemeUiState {
         val etape: EtapeProbleme = EtapeProbleme.A_TOI,
         // Vrai pendant la petite pause où l'adversaire joue sa réponse.
         val adversaireJoue: Boolean = false,
+        // Vrai si Lichess n'a pas répondu : on joue le problème rangé dans l'appli.
+        val deSecours: Boolean = false,
     ) : ProblemeUiState
 }
 
@@ -123,6 +125,7 @@ class ProblemeViewModel(
             pieces = piecesDe(plateau),
             couleurJoueur = plateau.sideToMove,
             classement = nouveau.classement,
+            deSecours = nouveau.deSecours,
         )
     }
 
